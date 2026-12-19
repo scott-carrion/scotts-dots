@@ -101,9 +101,35 @@ alias gdiff='git diff'
 alias gstash='git stash'
 
 # tmux alias
-alias tm='tmux -2 -L ${TMUX_SOCKET_NAME:-default} new-session -A -s ${TMUX_DEFAULT_SESSION_NAME:-main}'
 alias tmses='tmux -2 -L ${TMUX_SOCKET_NAME:-default} new-session -A -s'
+alias tm='tmses ${TMUX_DEFAULT_SESSION_NAME:-main}'
 alias tmsp="tmux if-shell -F '#{==:#{prefix},C-Space}' 'set-option -g prefix M-Space; display-message \"Prefix toggled to M-Space\"' 'set-option -g prefix C-Space; display-message \"Prefix toggled to C-Space\"'"
+
+# Setup and alias of zoxide (cd replacement) and eza (ls replacement)
+eval "$(zoxide init --cmd j bash)"
+alias ls='eza'
+alias cd='j'
+
+# Alias to clear zoxide database
+# You can also interactively remove paths if desired
+alias clear_zoxide_db="rm ${HOME}/.local/share/zoxide/*"
+
+# Setup of fzf bindings that replace default readline reverse-i-search with fzf
+# C-r: reverse-i-search replacement
+# -> Fuzzy search for commands in history
+# -> C-r again to toggle between sort by chronological order and search relevance
+# -> C-/ and M-/ to toggle line wrapping
+# -> S-DEL to delete the selected commands
+#
+# M-c: cd into directory by search
+# -> This is faster than zoxide if dir is not frequently visited
+#
+# M-j: Fuzzy search for files
+# -> Normally this is bound to C-t but I want to keep the character swap functionality
+# -> Mapping changed via bind, see binds later in this file
+# -> Looking at the output of fzf --bash, __fzf_select__() is the name of this func
+FZF_CTRL_T_COMMAND=
+eval "$(fzf --bash)"
 
 # Useful utilities, implemented as bash functions
 
@@ -132,6 +158,7 @@ wal_regenerate() {
 }
 
 # Helper that executes the given command repeatedly
+# Optional single argument specifying poll interval in seconds (default: 1)
 repeat() {
     local usage="repeat [-n|--number NUM_REPETITIONS] [-i|--interval SLEEP_INTR_SEC] [-q|--quiet] [-h|--help] COMMAND"
 
@@ -196,6 +223,30 @@ repeat() {
     done
 }
 
+# GNU readline bash bindings
+# \C- is control
+# \e is ESC/ALT
+# Pro tip: Use showkey -a to see keycodes for readline config
+
+# M-F: Fuzzy search for file with fzf
+bind -x '"\eF": __fzf_select__'
+
+# M-k: Go up one directory
+bind '"\ek": "j ..\n"'
+
+# M-j: Go back to last directory chosen with zoxide (j)
+# (hint: use M-i or ji to swap between frequently visited dirs -- requires fzf)
+bind '"\ej": "j -\n"'
+
+# M-i: Go to previously visited directory with zoxide
+# Use M-c to search through all directories
+bind '"\ei": "ji\n"'
+
+# ESC-F1: Shortcut for !! (execute last command)
+# Because bang bang is not considered a command, we have to "type at" the terminal
+bind '"\e\eOP": "!!\n"'
+
+
 # Alias definitions.
 # You may want to put all your additions into a separate file like
 # ~/.bash_aliases, instead of adding them here directly.
@@ -248,7 +299,7 @@ set -b
 
 # Export LD_LIBRARY_PATH to include locally installed libraries
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
-export PATH=$PATH:/usr/sbin:$HOME/.platformio/penv/bin:$HOME/bin:$HOME/.nix-profile/bin:$HOME/.local/bin:/nix/var/nix/profiles/default/bin:$HOME/.config/emacs/bin
+export PATH=$PATH:/usr/sbin:$HOME/.platformio/penv/bin:$HOME/bin:$HOME/.nix-profile/bin:$HOME/.local/bin:/nix/var/nix/profiles/default/bin:$HOME/.config/emacs/bin:$HOME/.local/bin:$HOME/.opencode/bin
 
 # Export other bash vars
 export DOCKER_HOST=unix:///run/user/1000/docker.sock

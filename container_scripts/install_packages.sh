@@ -117,7 +117,10 @@ DEBIAN_FRONTEND=noninteractive apt-get -y install \
     ccls \
     ripgrep \
     fd-find \
-    xsel
+    xsel \
+    eza \
+    zoxide \
+    fzf
 
 # TODO: CMAKE LANGUAGE SERVER AND OTHER LANGUAGE SERVERS LIKE BASH AS WELL?
 
